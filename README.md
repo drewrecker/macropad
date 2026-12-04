@@ -22,9 +22,16 @@ Turn the dial to switch sets; press the dial for the set's 13th action (if any).
 | Browser | `mac-safari` | `win-chrome` | `linux-firefox` |
 | Basics (copy/paste/etc.) | | `windows` | |
 | Git / terminal snippets | | | `git` |
+| Claude Code | | | `claude-code` |
+| OpenAI Codex CLI | | | `codex` |
 | Zoom, Media, YouTube, Mouse, Numpad, Tones, Helldivers II | | | ✓ |
 
 Don't need a set? Delete its file from `macros/` on the board to shorten the dial list.
+
+### Behavior
+- **Remembers your set:** the pad starts on the set you last rested on for 3+ seconds (stored in the board's NVM flash).
+- **Sleeps when idle:** after 5 minutes the OLED and LEDs turn off. Any key, turn, or dial press wakes it; that first input is swallowed so it can't fire a macro blind.
+- Tune both via `SLEEP_AFTER` / `SAVE_AFTER` at the top of `code.py`.
 
 ## Flashing / updating the board
 1. **Firmware:** download the `.uf2` for the MacroPad from the CircuitPython link above.
