@@ -14,15 +14,39 @@ set, press MACROPAD keys to send key sequences and other USB protocols.
 import os
 import time
 import displayio
+import microcontroller
 import terminalio
 from adafruit_display_shapes.rect import Rect
 from adafruit_display_text import label
 from adafruit_macropad import MacroPad
+from adafruit_ticks import ticks_ms, ticks_diff
 
 
 # CONFIGURABLES ------------------------
 
 MACRO_FOLDER = '/macros'
+SLEEP_AFTER = 300   # seconds idle before OLED + LEDs turn off (0 = never)
+SAVE_AFTER = 3      # seconds the dial must rest on a set before it's remembered
+
+
+# REMEMBER LAST SET --------------------
+# ponytail: one byte in microcontroller.nvm (flash) holds the set index. Writes
+# are deferred until the dial rests SAVE_AFTER seconds so spinning through sets
+# doesn't wear flash. Index (not name) means adding/removing macro files can
+# shift which set you land on; store a name hash if that ever matters.
+
+def load_saved_index(count: int) -> int:
+    nvm = microcontroller.nvm
+    if nvm is None or count == 0:
+        return 0
+    saved = nvm[0]
+    return saved if saved < count else 0   # 0xFF on fresh flash -> 0
+
+
+def save_index(index: int) -> None:
+    nvm = microcontroller.nvm
+    if nvm is not None and nvm[0] != index:
+        nvm[0] = index
 
 
 # CLASSES AND FUNCTIONS ----------------
@@ -81,7 +105,8 @@ apps = []
 files = os.listdir(MACRO_FOLDER)
 files.sort()
 for filename in files:
-    if filename.endswith('.py'):
+    # Skip dotfiles: macOS drops '._name.py' metadata files on the drive.
+    if filename.endswith('.py') and not filename.startswith('.'):
         try:
             module = __import__(MACRO_FOLDER + '/' + filename[:-3])
             apps.append(App(module.app))
@@ -97,21 +122,51 @@ if not apps:
     while True:
         pass
 
-last_position = None
+last_position = macropad.encoder
 last_encoder_switch = macropad.encoder_switch_debounced.pressed
-app_index = 0
+app_index = load_saved_index(len(apps))
 apps[app_index].switch()
+last_activity = ticks_ms()  # adafruit_ticks: monotonic floats lose precision after days
+asleep = False
+pending_save = False
+
+
+def wake() -> bool:
+    """Record activity. Returns True if the pad was asleep, so the input
+    that woke it is swallowed (no surprise 'Leave meeting' in the dark)."""
+    global last_activity, asleep
+    last_activity = ticks_ms()
+    if not asleep:
+        return False
+    asleep = False
+    macropad.display_sleep = False
+    apps[app_index].switch()  # restores labels + LED colors
+    return True
 
 
 # MAIN LOOP ----------------------------
 
 while True:
-    # Read encoder position. If it's changed, switch apps.
+    idle_ms = ticks_diff(ticks_ms(), last_activity)
+    if SLEEP_AFTER and not asleep and idle_ms > SLEEP_AFTER * 1000:
+        asleep = True
+        macropad.pixels.fill(0)
+        macropad.pixels.show()
+        macropad.display_sleep = True
+    if pending_save and idle_ms > SAVE_AFTER * 1000:
+        save_index(app_index)
+        pending_save = False
+
+    # Read encoder position. If it's changed, step through apps (relative,
+    # so a turn that only wakes the pad doesn't make the next turn jump).
     position = macropad.encoder
     if position != last_position:
-        app_index = position % len(apps)
-        apps[app_index].switch()
+        delta = position - last_position
         last_position = position
+        if not wake():
+            app_index = (app_index + delta) % len(apps)
+            apps[app_index].switch()
+            pending_save = True
 
     # Handle encoder button. If state has changed, and if there's a
     # corresponding macro, set up variables to act on this just like
@@ -120,14 +175,20 @@ while True:
     encoder_switch = macropad.encoder_switch_debounced.pressed
     if encoder_switch != last_encoder_switch:
         last_encoder_switch = encoder_switch
+        if wake():
+            continue    # Press only woke the pad
         if len(apps[app_index].macros) < 13:
             continue    # No 13th macro, just resume main loop
         key_number = 12 # else process below as 13th macro
         pressed = encoder_switch
     else:
         event = macropad.keys.events.get()
-        if not event or event.key_number >= len(apps[app_index].macros):
-            continue # No key events, or no corresponding macro, resume loop
+        if not event:
+            continue # No key events, resume loop
+        if wake():
+            continue # Press only woke the pad
+        if event.key_number >= len(apps[app_index].macros):
+            continue # No corresponding macro, resume loop
         key_number = event.key_number
         pressed = event.pressed
 
