@@ -19,7 +19,8 @@ Turn the dial to switch sets; press the dial for the set's 13th action (if any).
 | System (screenshots, lock, desktops) | `mac-system` | `win-system` | |
 | VS Code | `mac-vs-code` | `win-vs-code` | |
 | Photoshop | `mac-adobe-photoshop` | `win-adobe-photoshop` | |
-| Browser | `mac-safari` | `win-chrome` | `linux-firefox` |
+| Chrome | `mac-chrome` | `win-chrome` | |
+| Other browsers | `mac-safari` | | `linux-firefox` |
 | Basics (copy/paste/etc.) | | `windows` | |
 | Git / terminal snippets | | | `git` |
 | Claude Code | | | `claude-code` |
