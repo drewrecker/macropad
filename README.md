@@ -11,22 +11,23 @@ This includes libs from CircuitPython to be able to easily use this repo as a co
 ## Macro sets
 Turn the dial to switch sets; press the dial for the set's 13th action (if any).
 
+Files are named `<os>-<app>.py`; the dial goes through them alphabetically, so sets are grouped by OS (`any`, `linux`, `mac`, `win`) and then sorted by app.
+
 | Set | Mac | Windows | Any OS |
 |---|---|---|---|
-| Microsoft Teams | `mac-teams` | `win-teams` | |
-| Slack | `mac-slack` | `win-slack` | |
-| Outlook | `mac-outlook` | `win-outlook` | |
-| System (screenshots, lock, desktops) | `mac-system` | `win-system` | |
-| VS Code | `mac-vs-code` | `win-vs-code` | |
-| Photoshop | `mac-adobe-photoshop` | `win-adobe-photoshop` | |
-| Premiere Pro | `mac-premiere` | `win-premiere` | |
 | Chrome | `mac-chrome` | `win-chrome` | |
-| Other browsers | `mac-safari` | | `linux-firefox` |
-| Basics (copy/paste/etc.) | | `windows` | |
-| Git / terminal snippets | | | `git` |
-| Claude Code | | | `claude-code` |
-| OpenAI Codex CLI | | | `codex` |
-| Zoom, Media, YouTube, Mouse, Numpad, Tones, Helldivers II | | | ✓ |
+| Outlook | `mac-outlook` | `win-outlook` | |
+| Photoshop | `mac-photoshop` | `win-photoshop` | |
+| Premiere Pro | `mac-premiere` | `win-premiere` | |
+| Slack | `mac-slack` | `win-slack` | |
+| System (screenshots, lock, desktops) | `mac-system` | `win-system` | |
+| Microsoft Teams | `mac-teams` | `win-teams` | |
+| VS Code | `mac-vs-code` | `win-vs-code` | |
+| Safari / Zoom | `mac-safari`, `mac-zoom` | | |
+| Basics (copy/paste/etc.) | | `win-basic` | |
+| Claude Code, Codex, Git | | | `any-claude-code`, `any-codex`, `any-git` |
+| Helldivers II, Media, Mouse, Numpad, Tones, YouTube | | | `any-*` |
+| Firefox (Linux) | | | `linux-firefox` |
 
 Don't need a set? Delete its file from `macros/` on the board to shorten the dial list.
 

@@ -4,7 +4,7 @@ from adafruit_hid.keycode import Keycode
 from adafruit_hid.consumer_control_code import ConsumerControlCode
 
 app = {
-    'name' : 'Zoom',
+    'name' : 'Mac Zoom',
     'order': 0,
     'macros' : [
         # COLOR    LABEL    KEY SEQUENCE
