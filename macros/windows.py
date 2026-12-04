@@ -1,6 +1,7 @@
 # Standard Windows shortcuts
 
 from adafruit_hid.keycode import Keycode # REQUIRED if using Keycode.* values
+from adafruit_hid.consumer_control_code import ConsumerControlCode
 
 app = {                # REQUIRED dict, must be named 'app'
     'name' : 'Windows Basic', # Application name
@@ -20,8 +21,8 @@ app = {                # REQUIRED dict, must be named 'app'
         (0x770de0, 'Task', [Keycode.CONTROL, Keycode.SHIFT, Keycode.ESCAPE,]),
         # 4th row ----------
         (0x770de0, 'Lock', [Keycode.WINDOWS, 'l']),
-        (0x770de0, 'Vol+', [Keycode.CONTROL, Keycode.F3]),
-        (0x770de0, 'Vol-', [Keycode.CONTROL, Keycode.F3]),
+        (0x770de0, 'Vol+', [[ConsumerControlCode.VOLUME_INCREMENT]]),
+        (0x770de0, 'Vol-', [[ConsumerControlCode.VOLUME_DECREMENT]]),
         # Encoder button ---
         (0x000000, '', [Keycode.BACKSPACE])
     ]
