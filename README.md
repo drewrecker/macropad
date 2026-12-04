@@ -5,12 +5,35 @@ This will be a running list of the custom Macros I setup to be able to use betwe
 This includes libs from CircuitPython to be able to easily use this repo as a copy/paste to a Adafruit Macropad running the firmware as determined below. 
 
 ## CircuitPython Version
-8.2.0
+10.3.2 (libraries from the 10.x bundle, 2026-12-02)
 [CircuitPython Adafruit Macropad](https://circuitpython.org/board/adafruit_macropad_rp2040/)
 
-## Windows Macros
-* Microsoft Visual Studio Code
-* Google Chrome
+## Macro sets
+Turn the dial to switch sets; press the dial for the set's 13th action (if any).
 
-## MacOS Macros
-TBD
+| Set | Mac | Windows | Any OS |
+|---|---|---|---|
+| Microsoft Teams | `mac-teams` | `win-teams` | |
+| Slack | `mac-slack` | `win-slack` | |
+| Outlook | `mac-outlook` | `win-outlook` | |
+| System (screenshots, lock, desktops) | `mac-system` | `win-system` | |
+| VS Code | `mac-vs-code` | `win-vs-code` | |
+| Photoshop | `mac-adobe-photoshop` | `win-adobe-photoshop` | |
+| Browser | `mac-safari` | `win-chrome` | `linux-firefox` |
+| Basics (copy/paste/etc.) | | `windows` | |
+| Git / terminal snippets | | | `git` |
+| Zoom, Media, YouTube, Mouse, Numpad, Tones, Helldivers II | | | ✓ |
+
+Don't need a set? Delete its file from `macros/` on the board to shorten the dial list.
+
+## Flashing / updating the board
+1. **Firmware:** download the `.uf2` for the MacroPad from the CircuitPython link above.
+2. Unplug the MacroPad. **Hold the dial (encoder) button down** while plugging it in, then let go. A drive called `RPI-RP2` appears.
+3. Drag the `.uf2` onto `RPI-RP2`. The board reboots and shows up as `CIRCUITPY`.
+4. Copy `code.py`, `lib/` and `macros/` from this repo onto `CIRCUITPY`, replacing what's there. It restarts automatically.
+
+## Checking macros before copying
+```bash
+python3 tools/check_macros.py
+```
+Loads every macro file on your computer and reports any that the board would skip.
